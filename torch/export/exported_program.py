@@ -271,7 +271,7 @@ def _override_composite_implicit_decomp(cia_ops_to_callable):
 
 
 def _split_decomp_table_to_cia_and_python_decomp(
-    decomp_table: dict[torch._ops.OperatorBase, Callable]
+    decomp_table: dict[torch._ops.OperatorBase, Callable],
 ) -> tuple[dict[torch._ops.OperatorBase, Callable], ...]:
     all_preservable_cia_ops = set(_collect_all_valid_cia_ops())
     cia_ops_to_callable = {}
@@ -1302,8 +1302,15 @@ class ExportedProgram:
         def _eval(self, mode: bool = True):
             raise NotImplementedError("Calling eval() is not supported yet.")
 
+        def _to(self, *args: object, **kwargs: object) -> torch.nn.Module:
+            raise NotImplementedError(
+                "Calling to() is not supported for moving a module from an exported graph. Use torch.export.passes.move_to_device_pass instead."
+            )
+
         module.train = types.MethodType(_train, module)  # type: ignore[method-assign]
         module.eval = types.MethodType(_eval, module)  # type: ignore[method-assign]
+        module.to = types.MethodType(_to, module)  # type: ignore[method-assign]
+
         return module
 
     def _num_lifted_params_buffers(self):

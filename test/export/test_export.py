@@ -7378,7 +7378,7 @@ def forward(self, b_a_buffer, x):
         with self.assertRaisesRegex(error, error_msg):
             _ = export(f, (torch.tensor(6),))
 
-    def test_train_eval_on_exported_preautograd_module(self):
+    def test_train_eval_to_on_exported_preautograd_module(self):
         class Foo(torch.nn.Module):
             def __init__(self) -> None:
                 super().__init__()
@@ -7398,6 +7398,12 @@ def forward(self, b_a_buffer, x):
             NotImplementedError, r"Calling eval\(\) is not supported yet."
         ):
             graph_module.eval()
+
+        with self.assertRaisesRegex(
+            NotImplementedError,
+            r"Calling to\(\) is not supported for moving a module from an exported graph. Use torch.export.passes.move_to_device_pass instead.",
+        ):
+            graph_module.to()
 
     def test_lifted_constants(self) -> None:
         class Module(torch.nn.Module):
