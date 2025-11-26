@@ -86,9 +86,9 @@ class TestGraphPickler(TestCase):
         # fx_codegen_and_compile() through serde.
 
         def fn(a, b):
-            return a + b
+            return (a + b).sum()
 
-        check_model(self, fn, (torch.tensor([False, True]), torch.tensor([True, True])))
+        check_model(self, fn, (torch.tensor([0.0, 1.0],requires_grad=True), torch.tensor([1.0, 1.0],requires_grad=True)))
 
 
 if __name__ == "__main__":
